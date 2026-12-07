@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?><manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="29" android:compileSdkVersionCodename="10" package="com.ankit.library_management" platformBuildVersionCode="29" platformBuildVersionName="10">
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-feature android:name="android.hardware.camera" android:required="true"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera.autofocus"/>
+    <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:debuggable="true" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:name="com.ankit.library_management.MyApplication" android:networkSecurityConfig="@xml/network_security_config" android:roundIcon="@mipmap/ic_launcher_round" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
+        <activity android:label="" android:name="com.ankit.library_management.ContactStudent" android:parentActivityName="com.ankit.library_management.Librarian_Book_Info" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.Librarian_Book_Info" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.Student_View_Issued_Return" android:parentActivityName="com.ankit.library_management.StudentHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.BlockUnblockUserActivity" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.Student_Cancel_Book_Request" android:parentActivityName="com.ankit.library_management.StudentHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.Student_Book_Info" android:parentActivityName="com.ankit.library_management.StudentHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:name="com.ankit.library_management.SucessfullyReturn"/>
+        <activity android:label="" android:name="com.ankit.library_management.Librarian_View_Issued_Return" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.View_Issued_Books" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.Sucessfully_Issued" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:name="com.ankit.library_management.LibrarianScanReturn" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:name="com.ankit.library_management.LibrarianScanIssue" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.AddBooks" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <uses-library android:name="org.apache.http.legacy" android:required="false"/>
+        <activity android:name="com.ankit.library_management.StudentHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar"/>
+        <activity android:name="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.StudentAccount" android:parentActivityName="com.ankit.library_management.StudentHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.LibrarianAccount" android:parentActivityName="com.ankit.library_management.LibrarianHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar"/>
+        <activity android:label="" android:name="com.ankit.library_management.Fetch_Books" android:parentActivityName="com.ankit.library_management.StudentHomeActivity" android:screenOrientation="portrait" android:theme="@style/Theme.Design.NoActionBar"/>
+        <activity android:name="com.ankit.library_management.LoginActivity" android:screenOrientation="portrait" android:theme="@style/Theme.AppCompat.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>
+    </application>
+</manifest>

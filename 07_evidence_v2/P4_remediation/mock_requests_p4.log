@@ -1,0 +1,131 @@
+=== 16:22:39 POST /login.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 69
+BODY: password=Student%40123&imei=NOT_COLLECTED&email=student%40test.local&
+AUTH: public endpoint -> HTTP 200
+
+=== 16:22:47 POST /login.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 69
+BODY: password=Student%40123&imei=NOT_COLLECTED&email=student%40test.local&
+AUTH: public endpoint -> HTTP 200
+
+=== 16:25:21 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Architecture&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:25:21 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Architecture&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:25:30 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 22
+BODY: book_category=Storage&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:25:30 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 22
+BODY: book_category=Storage&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:26:54 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 26
+BODY: book_category=Soft+Skills&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:26:54 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 26
+BODY: book_category=Soft+Skills&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:27:32 POST /login.php
+If-Modified-Since: Mon, 07 Dec 2026 10:52:47 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 69
+BODY: password=Student%40123&imei=NOT_COLLECTED&email=student%40test.local&
+AUTH: public endpoint -> HTTP 200
+
+=== 16:27:37 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 22
+BODY: book_category=Storage&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:27:37 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 22
+BODY: book_category=Storage&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:55:42 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Architecture&
+AUTH: DENY no token -> HTTP 401
+
+=== 16:55:42 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Architecture&
+AUTH: DENY no token -> HTTP 401
+

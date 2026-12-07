@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/bg" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.Toolbar android:theme="@style/ToolbarColoredBackArrow" android:id="@id/toolbar" android:background="@color/purple" android:layout_width="fill_parent" android:layout_height="?actionBarSize" android:popupTheme="@style/AppTheme.PopupOverlay" app:titleTextColor="@android:color/white">
+        <TextView android:textSize="18.0sp" android:textStyle="bold" android:textColor="@android:color/white" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R ET U R N E D    B O O K S" />
+    </androidx.appcompat.widget.Toolbar>
+    <TextView android:textStyle="italic" android:textColor="@android:color/white" android:id="@id/text_res" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Result will dsplay here !" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+    <ListView android:id="@id/res_list" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="12.0sp" android:layout_marginBottom="12.0sp" android:layout_below="@id/toolbar" />
+    <ProgressBar android:id="@id/ProgressBar1" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_above="@id/text_res" android:layout_centerInParent="true" />
+</RelativeLayout>

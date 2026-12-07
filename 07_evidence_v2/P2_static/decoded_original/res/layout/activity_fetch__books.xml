@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/bg" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.Toolbar android:theme="@style/ToolbarColoredBackArrow" android:id="@id/toolbar" android:background="@color/purple" android:layout_width="fill_parent" android:layout_height="?actionBarSize" app:titleTextColor="@android:color/white">
+        <TextView android:textSize="18.0sp" android:textStyle="bold" android:textColor="@android:color/white" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="B O O K   D E T A I L S" />
+    </androidx.appcompat.widget.Toolbar>
+    <GridLayout android:id="@id/grid" android:padding="24.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_below="@id/toolbar" android:layout_centerHorizontal="true" android:rowCount="1" android:columnCount="3">
+        <TextView android:textSize="18.0sp" android:textStyle="bold" android:textColor="@android:color/black" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_column="0" android:text=" Book Category" android:layout_row="0" />
+        <TextView android:textSize="18.0sp" android:textStyle="bold" android:textColor="@android:color/black" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_column="1" android:text=" : " android:layout_row="0" />
+        <Spinner android:textSize="18.0sp" android:textColor="@android:color/black" android:id="@id/category" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_column="2" android:layout_row="0" />
+    </GridLayout>
+    <TextView android:textStyle="italic" android:textColor="@android:color/black" android:id="@id/text_res" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Result will display here !" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+    <ListView android:id="@id/res_list" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="12.0sp" android:layout_marginBottom="12.0sp" android:layout_below="@id/grid" />
+    <ProgressBar android:id="@id/ProgressBar1" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_below="@id/text_res" android:layout_centerInParent="true" />
+</RelativeLayout>

@@ -1,0 +1,9 @@
+=== 15:27:54 POST /login.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 67
+BODY: password=Student%40123&imei=UNAVAILABLE&email=student%40test.local&
+

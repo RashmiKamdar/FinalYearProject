@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:padding="10.0dip" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textStyle="italic" android:textColor="@android:color/white" android:id="@id/text_res" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Result will dsplay here !" android:layout_centerHorizontal="true" android:layout_centerVertical="true" />
+    <ListView android:id="@id/res_list" android:layout_width="fill_parent" android:layout_height="fill_parent" android:layout_marginTop="12.0sp" android:layout_marginBottom="12.0sp" android:layout_below="@id/toolbar" />
+    <ProgressBar android:id="@id/ProgressBar1" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_above="@id/text_res" android:layout_centerInParent="true" />
+</RelativeLayout>

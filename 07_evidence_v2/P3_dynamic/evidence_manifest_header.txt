@@ -1,0 +1,6 @@
+﻿Evidence manifest
+Folder      : C:\VAPT\07_evidence_v2\P3_dynamic
+Collected   : 2026-12-07 15:43:35 +05:30
+Collector   : Admin @ DESKTOP-HTT0G76
+Files       : 15
+Manifest SHA256 : C5F33ED035B39C7449232D2B76F7613A4F2CC416C8643A74DE336E8BB53D7158

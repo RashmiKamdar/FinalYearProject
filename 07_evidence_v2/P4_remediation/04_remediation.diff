@@ -1,0 +1,1776 @@
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/build.gradle /home/claude/p4/app/build.gradle
+--- /tmp/rem/03_remediated/library_management-master/app/build.gradle	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/build.gradle	2026-12-07 10:19:46.336526832 +0000
+@@ -4,15 +4,22 @@
+     compileSdkVersion 29
+     defaultConfig {
+         applicationId "com.ankit.library_management"
+-        minSdkVersion 21
++        minSdkVersion 23
+         targetSdkVersion 29
+-        versionCode 1
+-        versionName "1.0"
++        versionCode 2
++        versionName "1.1"
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildTypes {
++        debug {
++            // lab only: emulator host alias; cleartext allowed for this host by src/debug network config
++            buildConfigField "String", "BASE_URL", "\"http://10.0.2.2:8080/\""
++        }
+         release {
+-            minifyEnabled false
++            // production placeholder: HTTPS only
++            buildConfigField "String", "BASE_URL", "\"https://library.example.edu/\""
++            minifyEnabled true
++            shrinkResources true
+             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+         }
+     }
+@@ -32,7 +39,6 @@
+     implementation 'com.google.android.gms:play-services-vision:19.0.0'
+     implementation 'info.androidhive:barcode-reader:1.1.5'
+     implementation 'me.dm7.barcodescanner:zxing:1.9.8'
+-    implementation 'com.google.code.gson:gson:2.6.2'
+     implementation 'com.github.bumptech.glide:glide:4.0.0-RC1'
+     annotationProcessor 'com.github.bumptech.glide:compiler:4.0.0-RC1'
+ }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/proguard-rules.pro /home/claude/p4/app/proguard-rules.pro
+--- /tmp/rem/03_remediated/library_management-master/app/proguard-rules.pro	2021-02-16 01:40:04.000000000 +0000
++++ /home/claude/p4/app/proguard-rules.pro	2026-12-07 10:19:46.336657023 +0000
+@@ -19,3 +19,16 @@
+ # If you keep the line number information, uncomment this to
+ # hide the original source file name.
+ #-renamesourcefileattribute SourceFile
++
++# ---- Part 4: R8 rules (libraries that use reflection or legacy classes) ----
++-keepattributes Signature,*Annotation*,SourceFile,LineNumberTable
++-dontwarn org.apache.http.**
++-dontwarn android.net.http.**
++-dontwarn com.android.volley.toolbox.**
++-keep class com.android.volley.** { *; }
++-keep public class * implements com.bumptech.glide.module.GlideModule
++-keep public class * extends com.bumptech.glide.module.AppGlideModule
++-keep class info.androidhive.barcode.** { *; }
++-keep class me.dm7.barcodescanner.** { *; }
++-keep class com.google.android.gms.vision.** { *; }
++-dontwarn com.google.android.gms.**
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/AndroidManifest.xml /home/claude/p4/app/src/main/AndroidManifest.xml
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/AndroidManifest.xml	2026-11-14 20:53:28.000000000 +0000
++++ /home/claude/p4/app/src/main/AndroidManifest.xml	2026-12-07 10:19:46.336339401 +0000
+@@ -5,7 +5,6 @@
+ 
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+     <uses-permission android:name="android.permission.INTERNET" />
+-    <uses-permission android:name="android.permission.CALL_PHONE" />
+ 
+     <uses-feature
+         android:name="android.hardware.camera"
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/AddBooks.java /home/claude/p4/app/src/main/java/com/ankit/library_management/AddBooks.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/AddBooks.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/AddBooks.java	2026-12-07 10:19:46.315474433 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -166,7 +168,7 @@
+         pDialog.setMessage("Uploading Book...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Add_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -192,7 +194,7 @@
+                         Toast.makeText(getApplicationContext(),errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -201,7 +203,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Registration Error: " + error.getMessage(), error);
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/ContactStudent.java /home/claude/p4/app/src/main/java/com/ankit/library_management/ContactStudent.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/ContactStudent.java	2021-02-16 01:40:04.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/ContactStudent.java	2026-12-07 10:19:46.335906101 +0000
+@@ -90,19 +90,14 @@
+     }
+ 
+     private void makeCall() {
+-        String uri = "tel:" + phone.trim();
+-        Intent intent = new Intent(Intent.ACTION_CALL);
+-        intent.setData(Uri.parse(uri));
+-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+-            // TODO: Consider calling
+-            //    ActivityCompat#requestPermissions
+-            // here to request the missing permissions, and then overriding
+-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+-            //                                          int[] grantResults)
+-            // to handle the case where the user grants the permission. See the documentation
+-            // for ActivityCompat#requestPermissions for more details.
++        // ACTION_DIAL opens the dialer and the user confirms the call; no CALL_PHONE permission needed.
++        String number = phone == null ? "" : phone.trim();
++        if (!number.matches("[+]?[0-9 ()\\-]{3,20}")) {
++            android.widget.Toast.makeText(this, "Invalid phone number", android.widget.Toast.LENGTH_SHORT).show();
+             return;
+         }
++        Intent intent = new Intent(Intent.ACTION_DIAL);
++        intent.setData(Uri.parse("tel:" + Uri.encode(number)));
+         startActivity(intent);
+     }
+ }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Fetch_Books.java /home/claude/p4/app/src/main/java/com/ankit/library_management/Fetch_Books.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Fetch_Books.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/Fetch_Books.java	2026-12-07 10:19:46.324863406 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -120,7 +122,7 @@
+     public void SearchStudents(final String book_category) {
+ 
+         progressBar.setVisibility(View.VISIBLE);
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.FETCH_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -160,7 +162,7 @@
+ 
+                 } catch (final Exception e) {
+                     progressBar.setVisibility(View.GONE);
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         Fetch_Books.this, contactJsonList,
+@@ -199,7 +201,7 @@
+                 contactJsonList.clear();
+                 progressBar.setVisibility(View.GONE);
+                 AppLog.e(TAG, "Login Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianAccount.java /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianAccount.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianAccount.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianAccount.java	2026-12-07 10:19:46.332945665 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -54,6 +56,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_librairian_account);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+ 
+         txtName = findViewById(R.id.Name);
+         txtEmail = findViewById(R.id.email);
+@@ -228,7 +231,7 @@
+         pDialog.setMessage("Please wait...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.RESET_PASS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -248,8 +251,8 @@
+ 
+                 } catch (JSONException e) {
+                     // JSON error
+-                    e.printStackTrace();
+-                    Toast.makeText(getApplicationContext(), e.getMessage(), Toast.LENGTH_LONG).show();
++                    AppLog.e("LibraryApp", "handled exception", e);
++                    Toast.makeText(getApplicationContext(), "Unexpected server response.", Toast.LENGTH_LONG).show();
+                 }
+ 
+             }
+@@ -258,7 +261,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Reset Password Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianHomeActivity.java /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianHomeActivity.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianHomeActivity.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianHomeActivity.java	2026-12-07 10:19:46.335541956 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -110,6 +112,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_librairian);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+         Toolbar toolbar = findViewById(R.id.toolbar);
+         setSupportActionBar(toolbar);
+ 
+@@ -260,7 +263,7 @@
+ 
+         pDialog.setMessage("Please wait ...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.FETCH_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -298,7 +301,7 @@
+                     }
+ 
+                 } catch (final Exception e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         LibrarianHomeActivity.this, JsonList,
+@@ -338,7 +341,7 @@
+                 hideDialog();
+                 JsonList.clear();
+                 AppLog.e(TAG, "Fetch Books Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+@@ -637,6 +640,10 @@
+     @Override
+     protected void onResume() {
+         super.onResume();
++        if (!isFinishing() && !session.isLoggedIn()) {
++            logoutUser();
++            return;
++        }
+     }
+ 
+     @Override
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianScanIssue.java /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianScanIssue.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianScanIssue.java	2021-02-16 01:40:04.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianScanIssue.java	2026-12-07 10:19:46.336050839 +0000
+@@ -41,9 +41,19 @@
+         // playing barcode reader beep sound
+         barcodeReader.playBeep();
+ 
++        // QR payload must be the numeric approval code (up to 10 digits); reject anything else
++        final String scanned = barcode.displayValue;
++        if (scanned == null || !scanned.matches("[0-9]{1,10}")) {
++            runOnUiThread(new Runnable() {
++                public void run() {
++                    Toast.makeText(getApplicationContext(), "Invalid QR code", Toast.LENGTH_SHORT).show();
++                }
++            });
++            return;
++        }
+         // ticket details activity by passing barcode
+         Intent intent = new Intent(getApplication(), Sucessfully_Issued.class);
+-        intent.putExtra("code", barcode.displayValue);
++        intent.putExtra("code", scanned);
+         startActivity(intent);
+         finish();
+     }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianScanReturn.java /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianScanReturn.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LibrarianScanReturn.java	2021-02-16 01:40:04.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/LibrarianScanReturn.java	2026-12-07 10:19:46.336198461 +0000
+@@ -41,9 +41,19 @@
+         // playing barcode reader beep sound
+         barcodeReader.playBeep();
+ 
++        // QR payload must be the numeric approval code (up to 10 digits); reject anything else
++        final String scanned = barcode.displayValue;
++        if (scanned == null || !scanned.matches("[0-9]{1,10}")) {
++            runOnUiThread(new Runnable() {
++                public void run() {
++                    Toast.makeText(getApplicationContext(), "Invalid QR code", Toast.LENGTH_SHORT).show();
++                }
++            });
++            return;
++        }
+         // ticket details activity by passing barcode
+         Intent intent = new Intent(getApplication(), SucessfullyReturn.class);
+-        intent.putExtra("code", barcode.displayValue);
++        intent.putExtra("code", scanned);
+         startActivity(intent);
+         finish();
+     }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LoginActivity.java /home/claude/p4/app/src/main/java/com/ankit/library_management/LoginActivity.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/LoginActivity.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/LoginActivity.java	2026-12-07 10:19:46.332516728 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.Manifest;
+@@ -64,8 +66,6 @@
+     private static String KEY_EMAIL = "email";
+     private static String KEY_Role = "role";
+     private static String KEY_VERIFY = "verify";
+-    String imei_num = "NOT_COLLECTED";
+-    TelephonyManager ime;
+     private Toast toast;
+     private long lastBackPressTime = 0;
+ 
+@@ -77,9 +77,7 @@
+     private DatabaseHandler db;
+     private HashMap<String, String> user = new HashMap<>();
+     public static final String[] Permissions = {
+-            android.Manifest.permission.READ_EXTERNAL_STORAGE,
+-            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+-            android.Manifest.permission.CAMERA,};
++            android.Manifest.permission.CAMERA};
+     public static int Permission_All = 1;
+ 
+     @RequiresApi(api = Build.VERSION_CODES.M)
+@@ -87,6 +85,12 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_login);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
++        if (!BuildConfig.DEBUG && com.ankit.library_management.helper.RootCheck.isRooted()) {
++            Toast.makeText(getApplicationContext(), "This app cannot run on a rooted device.", Toast.LENGTH_LONG).show();
++            finish();
++            return;
++        }
+ 
+         DisplayMetrics dm = new DisplayMetrics();
+         getWindowManager().getDefaultDisplay().getMetrics(dm);
+@@ -116,12 +120,16 @@
+ 
+         if (session.isLoggedIn()) {
+             String role=user.get("role");
+-            assert role != null;
+-            if (role.equals("Librarian")) {
++            if (role == null) {
++                // no valid decryptable profile: end the session instead of trusting local state
++                session.setLogin(false);
++                db.resetTables();
++            } else if ("Librarian".equals(role)) {
+                 Intent i = new Intent(LoginActivity.this, LibrarianHomeActivity.class);
+                 startActivity(i);
+                 finish();
+-            }if (role.equals("Student")) {
++            }
++            if ("Student".equals(role)) {
+                 Intent i = new Intent(LoginActivity.this, StudentHomeActivity.class);
+                 startActivity(i);
+                 finish();
+@@ -202,12 +210,6 @@
+ 
+     private void permiss() {
+         ActivityCompat.requestPermissions(LoginActivity.this,
+-                new String[]{Manifest.permission.READ_PHONE_STATE},
+-                1);
+-        ActivityCompat.requestPermissions(LoginActivity.this,
+-                new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
+-                2);
+-        ActivityCompat.requestPermissions(LoginActivity.this,
+                 new String[]{Manifest.permission.CAMERA},
+                 3);
+     }
+@@ -224,20 +226,13 @@
+                 }
+                 // Hide Keyboard
+                 Functions.hideSoftKeyboard(LoginActivity.this);
+-                ime = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+-                
+-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+-                    imei_num = "NOT_COLLECTED";
+-                }
+-                //Toast.makeText(LoginActivity.this, imei_num, Toast.LENGTH_SHORT).show();
+-
+                 String email = inputEmail.getEditText().getText().toString().trim();
+                 String password = inputPassword.getEditText().getText().toString().trim();
+ 
+                 // Check for empty data in the form
+                 if (!email.isEmpty() && !password.isEmpty()) {
+                     if (Functions.isValidEmailAddress(email)) {
+-                        loginProcess(email, password, imei_num);
++                        loginProcess(email, password);
+                     } else {
+                         Toast.makeText(getApplicationContext(), "Email is not valid!", Toast.LENGTH_SHORT).show();
+                     }
+@@ -334,14 +329,14 @@
+         alertDialog.show();
+     }
+ 
+-    private void loginProcess(final String email, final String password, final String imei) {
++    private void loginProcess(final String email, final String password) {
+         // Tag used to cancel the request
+         String tag_string_req = "req_login";
+ 
+         pDialog.setMessage("Logging in ...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.LOGIN_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -357,15 +352,26 @@
+                     if (!error) {
+                         // user successfully logged in
+                         JSONObject json_user = jObj.getJSONObject("user");
++                        if (!jObj.has("token")) {
++                            Toast.makeText(getApplicationContext(), "Login failed: the server did not issue a session token.", Toast.LENGTH_LONG).show();
++                            return;
++                        }
++                        String sessionToken = jObj.getString("token");
++                        long sessionTtl = jObj.optLong("expires_in", 900);
+                         db.addUser(json_user.getString(KEY_UID), json_user.getString(KEY_ID), json_user.getString(KEY_URN), json_user.getString(KEY_NAME), json_user.getString(KEY_LAST), json_user.getString(KEY_COURSE), json_user.getString(KEY_YEAR), json_user.getString(KEY_SEMESTER), json_user.getString(KEY_PHONE), json_user.getString(KEY_EMAIL), json_user.getString(KEY_Role), json_user.getString(KEY_VERIFY));
+                         user = db.getUserDetails();
+ 
+                         // session manager
+                         session = new SessionManager(getApplicationContext());
++                        session.startSession(sessionToken, sessionTtl);
+ 
+                         String role = user.get("role");
+-
+-                        assert role != null;
++                        if (role == null) {
++                            session.setLogin(false);
++                            db.resetTables();
++                            Toast.makeText(getApplicationContext(), "Login failed. Please try again.", Toast.LENGTH_LONG).show();
++                            return;
++                        }
+                         if (role.equals("Librarian")) {
+ 
+                             Intent upanel = new Intent(LoginActivity.this, LibrarianHomeActivity.class);
+@@ -387,8 +393,8 @@
+                     }
+                 } catch (JSONException e) {
+                     // JSON error
+-                    e.printStackTrace();
+-                    Toast.makeText(getApplicationContext(), "Json error: " + e.getMessage(), Toast.LENGTH_LONG).show();
++                    AppLog.e("LibraryApp", "handled exception", e);
++                    Toast.makeText(getApplicationContext(), "Unexpected server response.", Toast.LENGTH_LONG).show();
+                 }
+ 
+             }
+@@ -408,7 +414,6 @@
+                 Map<String, String> params = new HashMap<String, String>();
+                 params.put("email", email);
+                 params.put("password", password);
+-                params.put("imei", imei);
+                 return params;
+             }
+         };
+@@ -424,7 +429,7 @@
+         pDialog.setMessage("Please wait...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.RESET_PASS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -444,8 +449,8 @@
+ 
+                 } catch (JSONException e) {
+                     // JSON error
+-                    e.printStackTrace();
+-                    Toast.makeText(getApplicationContext(), e.getMessage(), Toast.LENGTH_LONG).show();
++                    AppLog.e("LibraryApp", "handled exception", e);
++                    Toast.makeText(getApplicationContext(), "Unexpected server response.", Toast.LENGTH_LONG).show();
+                 }
+ 
+             }
+@@ -454,7 +459,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Reset Password Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/StudentAccount.java /home/claude/p4/app/src/main/java/com/ankit/library_management/StudentAccount.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/StudentAccount.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/StudentAccount.java	2026-12-07 10:19:46.332741316 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -54,6 +56,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_student_account);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+ 
+         Toolbar toolbar = findViewById(R.id.toolbar);
+         setSupportActionBar(toolbar);
+@@ -231,7 +234,7 @@
+         pDialog.setMessage("Please wait...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.RESET_PASS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -251,8 +254,8 @@
+ 
+                 } catch (JSONException e) {
+                     // JSON error
+-                    e.printStackTrace();
+-                    Toast.makeText(getApplicationContext(), e.getMessage(), Toast.LENGTH_LONG).show();
++                    AppLog.e("LibraryApp", "handled exception", e);
++                    Toast.makeText(getApplicationContext(), "Unexpected server response.", Toast.LENGTH_LONG).show();
+                 }
+ 
+             }
+@@ -261,7 +264,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Reset Password Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/StudentHomeActivity.java /home/claude/p4/app/src/main/java/com/ankit/library_management/StudentHomeActivity.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/StudentHomeActivity.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/StudentHomeActivity.java	2026-12-07 10:19:46.335334411 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -107,6 +109,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_student);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+         Toolbar toolbar = findViewById(R.id.toolbar);
+         setSupportActionBar(toolbar);
+ 
+@@ -259,7 +262,7 @@
+ 
+         pDialog.setMessage("Please wait ...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.FETCH_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -298,7 +301,7 @@
+                     }
+ 
+                 } catch (final Exception e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         StudentHomeActivity.this, JsonList,
+@@ -337,7 +340,7 @@
+                 hideDialog();
+                 JsonList.clear();
+                 AppLog.e(TAG, "Fetch Books Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+@@ -617,6 +620,10 @@
+     @Override
+     protected void onResume() {
+         super.onResume();
++        if (!isFinishing() && !session.isLoggedIn()) {
++            logoutUser();
++            return;
++        }
+     }
+ 
+     @Override
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Student_Book_Info.java /home/claude/p4/app/src/main/java/com/ankit/library_management/Student_Book_Info.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Student_Book_Info.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/Student_Book_Info.java	2026-12-07 10:19:46.333723315 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import androidx.appcompat.app.AppCompatActivity;
+@@ -43,6 +45,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_student_book_info);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+ 
+         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+         setSupportActionBar(toolbar);
+@@ -121,7 +124,7 @@
+         pDialog.setMessage("Initiating your booking...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.VERIFY_USER_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -147,7 +150,7 @@
+                         Toast.makeText(getApplicationContext(),errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                     hideDialog();
+                 }
+ 
+@@ -157,7 +160,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Registration Error: " + error.getMessage(), error);
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+@@ -179,7 +182,7 @@
+         // Tag used to cancel the request
+         String tag_string_req = "req_register";
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Initiate_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -202,7 +205,7 @@
+                         Toast.makeText(getApplicationContext(),errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                     hideDialog();
+                 }
+ 
+@@ -212,7 +215,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Booking Error: " + error.getMessage(), error);
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Student_Cancel_Book_Request.java /home/claude/p4/app/src/main/java/com/ankit/library_management/Student_Cancel_Book_Request.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Student_Cancel_Book_Request.java	2021-02-16 01:40:04.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/Student_Cancel_Book_Request.java	2026-12-07 10:19:46.335668138 +0000
+@@ -37,6 +37,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_student_cancel_book_request);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+         Toolbar toolbar = findViewById(R.id.toolbar);
+         setSupportActionBar(toolbar);
+         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+@@ -142,6 +143,7 @@
+         }
+     }
+     private void logoutUser() {
++        db.resetTables();
+         session.setLogin(false);
+         // Launching the login activity
+         Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Student_View_Issued_Return.java /home/claude/p4/app/src/main/java/com/ankit/library_management/Student_View_Issued_Return.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Student_View_Issued_Return.java	2021-02-16 01:40:04.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/Student_View_Issued_Return.java	2026-12-07 10:19:46.333901665 +0000
+@@ -40,6 +40,7 @@
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.activity_student_view_issued_return);
++        com.ankit.library_management.helper.Functions.secureScreen(this);
+         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
+         setSupportActionBar(toolbar);
+         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/SucessfullyReturn.java /home/claude/p4/app/src/main/java/com/ankit/library_management/SucessfullyReturn.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/SucessfullyReturn.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/SucessfullyReturn.java	2026-12-07 10:19:46.323132512 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import androidx.appcompat.app.AppCompatActivity;
+@@ -59,7 +61,7 @@
+         pDialog.setMessage("Please Wait ...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Return_Book_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -79,7 +81,7 @@
+                         Toast.makeText(getApplicationContext(),errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -88,7 +90,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Registration Error: " + error.getMessage(), error);
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                 hideDialog();
+             }
+         }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Sucessfully_Issued.java /home/claude/p4/app/src/main/java/com/ankit/library_management/Sucessfully_Issued.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/Sucessfully_Issued.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/Sucessfully_Issued.java	2026-12-07 10:19:46.324174295 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import androidx.appcompat.app.AppCompatActivity;
+@@ -59,7 +61,7 @@
+             pDialog.setMessage("Please Wait ...");
+             showDialog();
+ 
+-            StringRequest strReq = new StringRequest(Request.Method.POST,
++            StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                     Functions.Issue_Book_URL, new Response.Listener<String>() {
+ 
+                 @Override
+@@ -79,7 +81,7 @@
+                             Toast.makeText(getApplicationContext(),errorMsg, Toast.LENGTH_LONG).show();
+                         }
+                     } catch (JSONException e) {
+-                        e.printStackTrace();
++                        AppLog.e("LibraryApp", "handled exception", e);
+                     }
+ 
+                 }
+@@ -88,7 +90,7 @@
+                 @Override
+                 public void onErrorResponse(VolleyError error) {
+                     AppLog.e(TAG, "Registration Error: " + error.getMessage(), error);
+-                    Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                    Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                     hideDialog();
+                 }
+             }) {
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/View_Issued_Books.java /home/claude/p4/app/src/main/java/com/ankit/library_management/View_Issued_Books.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/View_Issued_Books.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/View_Issued_Books.java	2026-12-07 10:19:46.323692911 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -76,7 +78,7 @@
+         Hint_res.setVisibility(View.GONE);
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.LIBRARIAN_VIEW_ISSUED_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -120,7 +122,7 @@
+                     progressBar.setVisibility(View.GONE);
+                     Hint_res.setVisibility(View.VISIBLE);
+                     Hint_res.setText("No data found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         View_Issued_Books.this, JsonList,
+@@ -140,7 +142,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Login Error: " + error.getMessage());
+-                Toast.makeText(getApplicationContext(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getApplicationContext(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/BlockStudentFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/BlockStudentFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/BlockStudentFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/BlockStudentFragment.java	2026-12-07 10:19:46.325862109 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -192,7 +194,7 @@
+         JsonList.clear();
+         pDialog.setMessage("Please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.VIEW_BLOCK_STUDNETS_URL, new Response.Listener<String>() {
+             @Override
+             public void onResponse(String response) {
+@@ -229,7 +231,7 @@
+                     JsonList.clear();
+                     progressBar.setVisibility(View.GONE);
+                     Result_Lable.setText("No unblock user found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         getActivity(), JsonList,
+@@ -256,7 +258,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Login Error: " + error.getMessage());
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+@@ -281,7 +283,7 @@
+         pDialog.setMessage("Blocking User ...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.BLOCK_STUDNETS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -302,7 +304,7 @@
+                         Toast.makeText(getActivity(),errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/IssuedFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/IssuedFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/IssuedFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/IssuedFragment.java	2026-12-07 10:19:46.330872858 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -103,7 +105,7 @@
+         pDialog.setMessage("Cancelling request...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Cancel_Issue_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -125,7 +127,7 @@
+                         FetchQR(urn);
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -137,7 +139,7 @@
+                 getActivity().runOnUiThread(new Runnable() {
+                     @Override
+                     public void run() {
+-                        Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                        Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                         hideDialog();
+                     }
+                 });
+@@ -166,7 +168,7 @@
+         Hint_Res.setVisibility(View.GONE);
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Search_Pending_Issue_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -213,9 +215,9 @@
+                         Hint_Res.setText("No pending approval found!");
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 } catch (WriterException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -227,7 +229,7 @@
+                 getActivity().runOnUiThread(new Runnable() {
+                     @Override
+                     public void run() {
+-                        Toast.makeText(getActivity(), "error"+error.getMessage(), Toast.LENGTH_LONG).show();
++                        Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                     }
+                 });
+             }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewIssuedFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewIssuedFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewIssuedFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewIssuedFragment.java	2026-12-07 10:19:46.328559190 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -88,7 +90,7 @@
+         Hint_res.setVisibility(View.GONE);
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.LIBRARIAN_VIEW_ISSUED_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -137,7 +139,7 @@
+                     progressBar.setVisibility(View.GONE);
+                     Hint_res.setVisibility(View.VISIBLE);
+                     Hint_res.setText("No data found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         getActivity(), JsonList,
+@@ -166,7 +168,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Fetch Error: " + error.getMessage());
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewReturnedFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewReturnedFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewReturnedFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/LibrarianViewReturnedFragment.java	2026-12-07 10:19:46.327957728 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.Activity;
+@@ -92,7 +94,7 @@
+         Hint_res.setVisibility(View.GONE);
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.LIBRARIAN_VIEW_ISSUED_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -141,7 +143,7 @@
+                     progressBar.setVisibility(View.GONE);
+                     Hint_res.setVisibility(View.VISIBLE);
+                     Hint_res.setText("No data found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         getActivity(), JsonList,
+@@ -170,7 +172,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Fetch Error: " + error.getMessage());
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/ReturnedFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/ReturnedFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/ReturnedFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/ReturnedFragment.java	2026-12-07 10:19:46.329334958 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -103,7 +105,7 @@
+         pDialog.setMessage("Cancelling request...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Cancel_Return_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -125,7 +127,7 @@
+                         FetchQR(urn);
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -137,7 +139,7 @@
+                 getActivity().runOnUiThread(new Runnable() {
+                     @Override
+                     public void run() {
+-                        Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                        Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                         hideDialog();
+                     }
+                 });
+@@ -166,7 +168,7 @@
+         Hint_Res.setVisibility(View.GONE);
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.Search_Pending_Return_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -215,9 +217,9 @@
+                         Hint_Res.setText("No pending approval found!");
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 } catch (WriterException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -229,7 +231,7 @@
+                 getActivity().runOnUiThread(new Runnable() {
+                     @Override
+                     public void run() {
+-                        Toast.makeText(getActivity(), "error"+error.getMessage(), Toast.LENGTH_LONG).show();
++                        Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+                     }
+                 });
+             }
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/StudentViewIssuedFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/StudentViewIssuedFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/StudentViewIssuedFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/StudentViewIssuedFragment.java	2026-12-07 10:19:46.330126858 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -103,7 +105,7 @@
+         JsonList.clear();
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.STUDENT_VIEW_ISSUED_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -160,7 +162,7 @@
+                     progressBar.setVisibility(View.GONE);
+                     Hint_res.setVisibility(View.VISIBLE);
+                     Hint_res.setText("No data found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         getActivity(), JsonList,
+@@ -197,7 +199,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Login Error: " + error.getMessage());
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+@@ -221,7 +223,7 @@
+         pDialog.setMessage("Initiating return please wait ...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.STUDNET_RETURN_BOOK_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -242,7 +244,7 @@
+                         Toast.makeText(getActivity(),errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -251,7 +253,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Return book Error: " + error.getMessage(), error);
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/StudentViewReturnedFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/StudentViewReturnedFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/StudentViewReturnedFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/StudentViewReturnedFragment.java	2026-12-07 10:19:46.327333172 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -96,7 +98,7 @@
+         Hint_res.setVisibility(View.GONE);
+         pDialog.setMessage("Searching please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.STUDENT_VIEW_RETURNED_BOOKS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -145,7 +147,7 @@
+                     progressBar.setVisibility(View.GONE);
+                     Hint_res.setVisibility(View.VISIBLE);
+                     Hint_res.setText("No data found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         getActivity(), JsonList,
+@@ -165,7 +167,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Login Error: " + error.getMessage());
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/UnblockStudentFragment.java /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/UnblockStudentFragment.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/fragment/UnblockStudentFragment.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/fragment/UnblockStudentFragment.java	2026-12-07 10:19:46.326777368 +0000
+@@ -1,5 +1,7 @@
+ package com.ankit.library_management.fragment;
+ 
++
++import com.ankit.library_management.helper.AuthStringRequest;
+ import com.ankit.library_management.helper.AppLog;
+ 
+ import android.app.ProgressDialog;
+@@ -192,7 +194,7 @@
+         JsonList.clear();
+         pDialog.setMessage("Please wait...");
+         showDialog();
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.VIEW_UNBLOCK_STUDNETS_URL, new Response.Listener<String>() {
+             @Override
+             public void onResponse(String response) {
+@@ -231,7 +233,7 @@
+                     JsonList.clear();
+                     progressBar.setVisibility(View.GONE);
+                     Result_Lable.setText("No block user found try again !");
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+                 ListAdapter adapter = new SimpleAdapter(
+                         getActivity(), JsonList,
+@@ -258,7 +260,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Login Error: " + error.getMessage());
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+@@ -283,7 +285,7 @@
+         pDialog.setMessage("Please wait ...");
+         showDialog();
+ 
+-        StringRequest strReq = new StringRequest(Request.Method.POST,
++        StringRequest strReq = new AuthStringRequest(Request.Method.POST,
+                 Functions.UNBLOCK_STUDNETS_URL, new Response.Listener<String>() {
+ 
+             @Override
+@@ -302,7 +304,7 @@
+                         Toast.makeText(getActivity(), errorMsg, Toast.LENGTH_LONG).show();
+                     }
+                 } catch (JSONException e) {
+-                    e.printStackTrace();
++                    AppLog.e("LibraryApp", "handled exception", e);
+                 }
+ 
+             }
+@@ -311,7 +313,7 @@
+             @Override
+             public void onErrorResponse(VolleyError error) {
+                 AppLog.e(TAG, "Unblock user Error: " + error.getMessage(), error);
+-                Toast.makeText(getActivity(), error.getMessage(), Toast.LENGTH_LONG).show();
++                Toast.makeText(getActivity(), "Network error. Please try again.", Toast.LENGTH_LONG).show();
+             }
+         }) {
+ 
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/AuthStringRequest.java /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/AuthStringRequest.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/AuthStringRequest.java	1970-01-01 00:00:00.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/AuthStringRequest.java	2026-12-07 10:19:03.416441228 +0000
+@@ -0,0 +1,55 @@
++package com.ankit.library_management.helper;
++
++import android.content.Intent;
++
++import com.android.volley.AuthFailureError;
++import com.android.volley.Response;
++import com.android.volley.VolleyError;
++import com.android.volley.toolbox.StringRequest;
++import com.ankit.library_management.LoginActivity;
++import com.ankit.library_management.MyApplication;
++
++import java.util.HashMap;
++import java.util.Map;
++
++/**
++ * StringRequest that sends the session token on every API call (NIC 4.2: token-based
++ * authorization, token per call) and returns the user to the login screen when the
++ * server answers 401 (token expired or invalid).
++ */
++public class AuthStringRequest extends StringRequest {
++
++    public AuthStringRequest(int method, String url,
++                             Response.Listener<String> listener,
++                             Response.ErrorListener errorListener) {
++        super(method, url, listener, errorListener);
++    }
++
++    @Override
++    public Map<String, String> getHeaders() throws AuthFailureError {
++        Map<String, String> headers = new HashMap<String, String>(super.getHeaders());
++        String token = SessionManager.currentToken();
++        if (token != null) {
++            headers.put("Authorization", "Bearer " + token);
++        }
++        return headers;
++    }
++
++    @Override
++    public void deliverError(VolleyError error) {
++        boolean unauthorized = error != null && error.networkResponse != null
++                && error.networkResponse.statusCode == 401;
++        String url = getUrl();
++        if (unauthorized && url != null && !url.endsWith("login.php")) {
++            MyApplication app = MyApplication.getInstance();
++            if (app != null) {
++                new SessionManager(app).setLogin(false);
++                new DatabaseHandler(app).resetTables();
++                Intent i = new Intent(app, LoginActivity.class);
++                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
++                app.startActivity(i);
++            }
++        }
++        super.deliverError(error);
++    }
++}
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/CryptoHelper.java /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/CryptoHelper.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/CryptoHelper.java	1970-01-01 00:00:00.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/CryptoHelper.java	2026-12-07 10:19:03.414382234 +0000
+@@ -0,0 +1,81 @@
++package com.ankit.library_management.helper;
++
++import android.security.keystore.KeyGenParameterSpec;
++import android.security.keystore.KeyProperties;
++import android.util.Base64;
++
++import java.nio.charset.StandardCharsets;
++import java.security.KeyStore;
++
++import javax.crypto.Cipher;
++import javax.crypto.KeyGenerator;
++import javax.crypto.SecretKey;
++import javax.crypto.spec.GCMParameterSpec;
++
++/**
++ * Field-level encryption for data stored on the device (NIC 5.2 "Storing Secrets").
++ * AES-256-GCM with a key held in the Android Keystore (the key never leaves the keystore).
++ * The column/field name is bound in as associated data, so a ciphertext copied into a
++ * different column fails authentication. Any failure returns null (fail closed): the
++ * caller must treat null as "no valid data", never fall back to plaintext.
++ */
++public final class CryptoHelper {
++    private static final String ANDROID_KEYSTORE = "AndroidKeyStore";
++    private static final String KEY_ALIAS = "library_app_key_v1";
++    private static final String TRANSFORMATION = "AES/GCM/NoPadding";
++    private static final String PREFIX = "enc1:";
++    private static final int TAG_BITS = 128;
++    private static final int IV_BYTES = 12;
++
++    private CryptoHelper() {}
++
++    private static synchronized SecretKey getKey() throws Exception {
++        KeyStore ks = KeyStore.getInstance(ANDROID_KEYSTORE);
++        ks.load(null);
++        if (!ks.containsAlias(KEY_ALIAS)) {
++            KeyGenerator kg = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE);
++            kg.init(new KeyGenParameterSpec.Builder(KEY_ALIAS,
++                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
++                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
++                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
++                    .setKeySize(256)
++                    .build());
++            return kg.generateKey();
++        }
++        return (SecretKey) ks.getKey(KEY_ALIAS, null);
++    }
++
++    /** Returns "enc1:" + Base64(iv || ciphertext+tag), or null on any failure. */
++    public static String encrypt(String plain, String aad) {
++        if (plain == null) return null;
++        try {
++            Cipher c = Cipher.getInstance(TRANSFORMATION);
++            c.init(Cipher.ENCRYPT_MODE, getKey());
++            c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
++            byte[] iv = c.getIV();
++            byte[] ct = c.doFinal(plain.getBytes(StandardCharsets.UTF_8));
++            byte[] out = new byte[iv.length + ct.length];
++            System.arraycopy(iv, 0, out, 0, iv.length);
++            System.arraycopy(ct, 0, out, iv.length, ct.length);
++            return PREFIX + Base64.encodeToString(out, Base64.NO_WRAP);
++        } catch (Exception e) {
++            return null;
++        }
++    }
++
++    /** Returns the plaintext, or null if the value is missing, tampered with, or from another field. */
++    public static String decrypt(String stored, String aad) {
++        if (stored == null || !stored.startsWith(PREFIX)) return null;
++        try {
++            byte[] in = Base64.decode(stored.substring(PREFIX.length()), Base64.NO_WRAP);
++            if (in.length <= IV_BYTES) return null;
++            Cipher c = Cipher.getInstance(TRANSFORMATION);
++            c.init(Cipher.DECRYPT_MODE, getKey(), new GCMParameterSpec(TAG_BITS, in, 0, IV_BYTES));
++            c.updateAAD(aad.getBytes(StandardCharsets.UTF_8));
++            byte[] pt = c.doFinal(in, IV_BYTES, in.length - IV_BYTES);
++            return new String(pt, StandardCharsets.UTF_8);
++        } catch (Exception e) {
++            return null;
++        }
++    }
++}
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/DatabaseHandler.java /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/DatabaseHandler.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/DatabaseHandler.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/DatabaseHandler.java	2026-12-07 10:19:14.395171308 +0000
+@@ -1,20 +1,21 @@
+ package com.ankit.library_management.helper;
+ 
+-import com.ankit.library_management.helper.AppLog;
+-
+ import android.content.ContentValues;
+ import android.content.Context;
+ import android.database.Cursor;
+ import android.database.sqlite.SQLiteDatabase;
+ import android.database.sqlite.SQLiteOpenHelper;
+-import android.util.Log;
+ 
+ import java.util.HashMap;
+ 
+-
++/**
++ * Local user profile. Every personal field is stored encrypted (CryptoHelper, AES-GCM with a
++ * Keystore key, column name bound as associated data). Only one profile row is ever kept.
++ * DATABASE_VERSION 2: upgrading from the plaintext version drops the old table.
++ */
+ public class DatabaseHandler extends SQLiteOpenHelper {
+ 
+-    private static final int DATABASE_VERSION = 1;
++    private static final int DATABASE_VERSION = 2;
+     private static final String DATABASE_NAME = "Library";
+     private static final String TABLE_LOGIN = "login";
+     private static final String KEY_ID = "id";
+@@ -33,6 +34,7 @@
+     public DatabaseHandler(Context context) {
+         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+     }
++
+     private static final String CREATE_LOGIN_TABLE = "CREATE TABLE " + TABLE_LOGIN + "("
+             + KEY_ID + " INTEGER PRIMARY KEY,"
+             + KEY_id_no + " TEXT,"
+@@ -46,40 +48,46 @@
+             + KEY_EMAIL + " TEXT UNIQUE,"
+             + KEY_Role + " TEXT,"
+             + KEY_VERIFY + " TEXT" + ")";
++
++    @Override
+     public void onCreate(SQLiteDatabase db) {
+         db.execSQL(CREATE_LOGIN_TABLE);
+     }
+ 
+     @Override
+     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+-
+         db.execSQL("DROP TABLE IF EXISTS " + TABLE_LOGIN);
+-
+         onCreate(db);
+     }
+ 
+-    public void addUser(String uid, String id_no ,String urn_no, String name, String last, String course,String year, String semester, String phone, String email, String role,String verify) {
++    private static void putEnc(ContentValues values, String column, String plain) {
++        values.put(column, CryptoHelper.encrypt(plain, column));
++    }
++
++    public void addUser(String uid, String id_no, String urn_no, String name, String last, String course, String year, String semester, String phone, String email, String role, String verify) {
++        // Only one profile is ever kept: clear any previous row first (no stale identity).
++        resetTables();
+         SQLiteDatabase db = this.getWritableDatabase();
+ 
+-        AppLog.d("name",email);
+         ContentValues values = new ContentValues();
+-        values.put(KEY_id_no, id_no); // id
+-        values.put(KEY_URN, urn_no); // urn
+-        values.put(KEY_NAME, name); // FIRSTNAME
+-        values.put(KEY_LAST, last); // LASTNAME
+-        values.put(KEY_COURSE, course); // COURSE
+-        values.put(KEY_YEAR, year); // YEAR
+-        values.put(KEY_SEMESTER, semester); // semester
+-        values.put(KEY_PHONE, phone); // PHONE
+-        values.put(KEY_EMAIL, email); // EMAIL
+-        values.put(KEY_Role, role); // role
+-        values.put(KEY_VERIFY, verify); // verify status
++        putEnc(values, KEY_id_no, id_no);
++        putEnc(values, KEY_URN, urn_no);
++        putEnc(values, KEY_NAME, name);
++        putEnc(values, KEY_LAST, last);
++        putEnc(values, KEY_COURSE, course);
++        putEnc(values, KEY_YEAR, year);
++        putEnc(values, KEY_SEMESTER, semester);
++        putEnc(values, KEY_PHONE, phone);
++        putEnc(values, KEY_EMAIL, email);
++        putEnc(values, KEY_Role, role);
++        putEnc(values, KEY_VERIFY, verify);
+ 
+         db.insert(TABLE_LOGIN, null, values);
+-        db.close(); // Closing database connection
++        db.close();
+     }
+ 
+-    public HashMap<String, String> getUserDetails(){
++    /** Returns the decrypted profile, or an EMPTY map if there is no row or any field fails authentication. */
++    public HashMap<String, String> getUserDetails() {
+         HashMap<String, String> user = new HashMap<String, String>();
+         String selectQuery = "SELECT  * FROM " + TABLE_LOGIN;
+ 
+@@ -87,36 +95,40 @@
+         Cursor cursor = db.rawQuery(selectQuery, null);
+ 
+         cursor.moveToFirst();
+-        if(cursor.getCount() > 0){
+-            user.put("id_no", cursor.getString(1));
+-            user.put("urn_no", cursor.getString(2));
+-            user.put("name", cursor.getString(3));
+-            user.put("surname", cursor.getString(4));
+-            user.put("course", cursor.getString(5));
+-            user.put("year", cursor.getString(6));
+-            user.put("semester", cursor.getString(7));
+-            user.put("phone", cursor.getString(8));
+-            user.put("email", cursor.getString(9));
+-            user.put("role", cursor.getString(10));
+-            user.put("verify", cursor.getString(11));
++        if (cursor.getCount() > 0) {
++            String[] cols = {KEY_id_no, KEY_URN, KEY_NAME, KEY_LAST, KEY_COURSE, KEY_YEAR,
++                    KEY_SEMESTER, KEY_PHONE, KEY_EMAIL, KEY_Role, KEY_VERIFY};
++            boolean ok = true;
++            for (int i = 0; i < cols.length; i++) {
++                String v = CryptoHelper.decrypt(cursor.getString(i + 1), cols[i]);
++                if (v == null) {
++                    ok = false;
++                    break;
++                }
++                user.put(cols[i], v);
++            }
++            if (!ok) {
++                user.clear();
++            }
+         }
+         cursor.close();
+         db.close();
+ 
+         return user;
+     }
++
+     public int getRowCount() {
+         String countQuery = "SELECT  * FROM " + TABLE_LOGIN;
+         SQLiteDatabase db = this.getReadableDatabase();
+         Cursor cursor = db.rawQuery(countQuery, null);
+         int rowCount = cursor.getCount();
+-        db.close();
+         cursor.close();
++        db.close();
+ 
+         return rowCount;
+     }
+ 
+-    public void resetTables(){
++    public void resetTables() {
+         SQLiteDatabase db = this.getWritableDatabase();
+         db.delete(TABLE_LOGIN, null, null);
+         db.close();
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/Functions.java /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/Functions.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/Functions.java	2026-11-14 20:53:28.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/Functions.java	2026-12-07 10:19:46.332178235 +0000
+@@ -2,12 +2,24 @@
+ 
+ import android.app.Activity;
+ import android.content.Context;
++import android.view.WindowManager;
+ import android.view.inputmethod.InputMethodManager;
+ 
++import com.ankit.library_management.BuildConfig;
++
+ public class Functions {
+ 
++    /** Blocks screenshots / recents thumbnails on screens that show personal data or the QR code (release builds). */
++    public static void secureScreen(Activity activity) {
++        if (!BuildConfig.DEBUG) {
++            activity.getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
++                    WindowManager.LayoutParams.FLAG_SECURE);
++        }
++    }
++
+     //Main URL
+-    private static String MAIN_URL = "http://10.0.2.2:8080/";
++    // Server URL comes from the build type (see app/build.gradle), not from source code.
++    private static String MAIN_URL = BuildConfig.BASE_URL;
+ 
+     // Login URL
+     public static String LOGIN_URL = MAIN_URL + "login.php";
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/RootCheck.java /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/RootCheck.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/RootCheck.java	1970-01-01 00:00:00.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/RootCheck.java	2026-12-07 10:19:03.417325824 +0000
+@@ -0,0 +1,28 @@
++package com.ankit.library_management.helper;
++
++import android.os.Build;
++
++import java.io.File;
++
++/**
++ * Basic rooted-device indicators (NIC 5.1/5.2). Best-effort only: a determined attacker can
++ * hide root, so this raises the bar but is not a guarantee.
++ */
++public final class RootCheck {
++    private static final String[] SU_PATHS = {
++            "/system/app/Superuser.apk", "/sbin/su", "/system/bin/su", "/system/xbin/su",
++            "/data/local/xbin/su", "/data/local/bin/su", "/system/sd/xbin/su",
++            "/system/bin/failsafe/su", "/data/local/su", "/su/bin/su"
++    };
++
++    private RootCheck() {}
++
++    public static boolean isRooted() {
++        String tags = Build.TAGS;
++        if (tags != null && tags.contains("test-keys")) return true;
++        for (String p : SU_PATHS) {
++            if (new File(p).exists()) return true;
++        }
++        return false;
++    }
++}
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/SessionManager.java /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/SessionManager.java
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/java/com/ankit/library_management/helper/SessionManager.java	2026-11-14 20:43:25.000000000 +0000
++++ /home/claude/p4/app/src/main/java/com/ankit/library_management/helper/SessionManager.java	2026-12-07 10:19:03.418205035 +0000
+@@ -1,47 +1,73 @@
+ package com.ankit.library_management.helper;
+ 
+-import com.ankit.library_management.helper.AppLog;
+-
+ import android.content.Context;
+ import android.content.SharedPreferences;
+-import android.content.SharedPreferences.Editor;
+-import android.util.Log;
+ 
++import com.ankit.library_management.MyApplication;
++
++/**
++ * Token-based session (NIC 4.2). The server issues a token with a lifetime at login.
++ * The token and its expiry are stored encrypted (CryptoHelper), so editing the file by hand
++ * invalidates the session. A session is valid only while a decryptable, unexpired token exists.
++ */
+ public class SessionManager {
+-    // LogCat tag
+-    private static String TAG = SessionManager.class.getSimpleName();
+- 
+-    // Shared Preferences
+-    SharedPreferences pref;
+- 
+-    Editor editor;
+-    Context _context;
+- 
+-    // Shared pref mode
+-    int PRIVATE_MODE = 0;
+- 
+-    // Shared preferences file name
+     private static final String PREF_NAME = "Shopping";
+-     
+-    private static final String KEY_IS_LOGGEDIN = "isLoggedIn";
+- 
++    private static final String KEY_TOKEN = "token";
++    private static final String KEY_EXPIRY = "expiry";
++    private static final String LEGACY_KEY = "isLoggedIn";
++
++    private final SharedPreferences pref;
++
+     public SessionManager(Context context) {
+-        this._context = context;
+-        pref = _context.getSharedPreferences(PREF_NAME, PRIVATE_MODE);
+-        editor = pref.edit();
++        pref = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
++        if (pref.contains(LEGACY_KEY)) {
++            pref.edit().remove(LEGACY_KEY).commit();
++        }
+     }
+- 
++
++    /** Start a session after the server issued a token that is valid for expiresInSeconds. */
++    public void startSession(String token, long expiresInSeconds) {
++        long expiryMillis = System.currentTimeMillis() + expiresInSeconds * 1000L;
++        String encToken = CryptoHelper.encrypt(token, KEY_TOKEN);
++        String encExpiry = CryptoHelper.encrypt(String.valueOf(expiryMillis), KEY_EXPIRY);
++        if (encToken == null || encExpiry == null) {
++            clear();
++            return;
++        }
++        pref.edit().putString(KEY_TOKEN, encToken).putString(KEY_EXPIRY, encExpiry).commit();
++    }
++
++    /** Compatibility: setLogin(false) ends the session; setLogin(true) does nothing (a session needs a server token). */
+     public void setLogin(boolean isLoggedIn) {
+- 
+-        editor.putBoolean(KEY_IS_LOGGEDIN, isLoggedIn);
+- 
+-        // commit changes
+-        editor.commit();
+- 
+-        AppLog.d(TAG, "User login session modified!");
+-    }
+-     
+-    public boolean isLoggedIn(){
+-        return pref.getBoolean(KEY_IS_LOGGEDIN, false);
++        if (!isLoggedIn) {
++            clear();
++        }
++    }
++
++    public void clear() {
++        pref.edit().clear().commit();
++    }
++
++    public boolean isLoggedIn() {
++        return readToken(pref) != null;
++    }
++
++    /** Current valid token for the API header, or null if there is no valid session. */
++    public static String currentToken() {
++        MyApplication app = MyApplication.getInstance();
++        if (app == null) return null;
++        return readToken(app.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE));
++    }
++
++    private static String readToken(SharedPreferences p) {
++        String token = CryptoHelper.decrypt(p.getString(KEY_TOKEN, null), KEY_TOKEN);
++        String expiry = CryptoHelper.decrypt(p.getString(KEY_EXPIRY, null), KEY_EXPIRY);
++        if (token == null || expiry == null) return null;
++        try {
++            if (System.currentTimeMillis() >= Long.parseLong(expiry)) return null;
++        } catch (NumberFormatException e) {
++            return null;
++        }
++        return token;
+     }
+-}
+\ No newline at end of file
++}
+diff -ruN -x build /tmp/rem/03_remediated/library_management-master/app/src/main/res/xml/network_security_config.xml /home/claude/p4/app/src/main/res/xml/network_security_config.xml
+--- /tmp/rem/03_remediated/library_management-master/app/src/main/res/xml/network_security_config.xml	2026-11-14 20:53:28.000000000 +0000
++++ /home/claude/p4/app/src/main/res/xml/network_security_config.xml	2026-12-07 10:19:46.336439970 +0000
+@@ -1,6 +1,18 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Release: HTTPS only. Cleartext is blocked for every host. -->
+ <network-security-config>
+     <base-config cleartextTrafficPermitted="false">
+         <trust-anchors><certificates src="system" /></trust-anchors>
+     </base-config>
++
++    <!-- PINNING TEMPLATE (NIC 4.2 / 5.0). Enable once the production host and its certificate exist.
++         Replace the domain and the two SHA-256 pins (primary + backup) with real values, and set an expiry.
++    <domain-config>
++        <domain includeSubdomains="true">library.example.edu</domain>
++        <pin-set expiration="2027-12-31">
++            <pin digest="SHA-256">REPLACE_WITH_BASE64_SHA256_OF_PRIMARY_PUBLIC_KEY=</pin>
++            <pin digest="SHA-256">REPLACE_WITH_BASE64_SHA256_OF_BACKUP_PUBLIC_KEY=</pin>
++        </pin-set>
++    </domain-config>
++    -->
+ </network-security-config>

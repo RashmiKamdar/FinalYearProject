@@ -1,0 +1,43 @@
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://repo.spring.io/libs-milestone/' }
+        jcenter()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:7.3.1'
+    }
+}
+
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+
+        // Sliding Root Nav
+        maven {
+            url 'https://repo.spring.io/plugins-release/'
+        }
+
+        // Barcode Reader
+        maven {
+            url 'https://artifactory.appodeal.com/appodeal-public/'
+        }
+
+        // Existing repository
+        maven {
+            url 'https://repo.spring.io/libs-milestone/'
+        }
+
+        jcenter()
+    }
+}
+
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

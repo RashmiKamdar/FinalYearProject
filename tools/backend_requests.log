@@ -1,0 +1,440 @@
+=== 06:53:33 POST /login.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 67
+BODY: password=Student%40123&imei=UNAVAILABLE&email=student%40test.local&
+
+=== 06:53:52 POST /login.php
+If-Modified-Since: Sun, 15 Nov 2026 01:23:33 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 68
+BODY: password=Student%40123&imei=UNAVAILABLE&email=student1%40test.local&
+
+=== 06:55:03 POST /ViewBlockStudents.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+BODY: 
+
+=== 06:55:09 POST /StudentViewIssuedBooks.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 25
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student2@test.local
+
+=== 06:56:15 POST /SearchIssuePending.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 12
+BODY: urn=URN1001&
+
+=== 06:56:15 POST /SearchReturnPending.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 12
+BODY: urn=URN1001&
+
+=== 06:57:18 POST /StudentViewIssuedBooks.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 25
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local
+
+=== 06:57:29 POST /CancelBookIssue.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 32
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&code=1
+
+=== 07:01:24 POST /SearchBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 30
+BODY: book_category=Cloud+Computing&
+
+=== 07:02:24 POST /SearchBooks.php
+If-Modified-Since: Sun, 15 Nov 2026 01:31:24 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 31
+BODY: book_category=Machine+Learning&
+
+=== 07:06:58 POST /login.php
+If-Modified-Since: Sun, 15 Nov 2026 01:23:52 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 68
+BODY: password=Student%40123&imei=UNAVAILABLE&email=student1%40test.local&
+
+=== 07:07:04 POST /SearchBooks.php
+If-Modified-Since: Sun, 15 Nov 2026 01:32:24 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 31
+BODY: book_category=Machine+Learning&
+
+=== 07:12:39 POST /SearchBooks.php
+If-Modified-Since: Sun, 15 Nov 2026 01:37:04 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 22
+BODY: book_category=Storage&
+
+=== 07:12:43 POST /SearchBooks.php
+If-Modified-Since: Sun, 15 Nov 2026 01:42:39 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 31
+BODY: book_category=Machine+Learning&
+
+=== 07:13:03 POST /VerifyStudents.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 28
+BODY: email=student1%40test.local&
+
+=== 07:13:03 POST /BookBooking.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 219
+BODY: urn=URN1001&quantity=2&code=72124076&year=4&author=Aurelien+Geron&publication=O%27Reilly&name=Test+StudentOne&course=BTech&sem=7&book_name=Hands-On+Machine+Learning&category=Machine+Learning&email=student1%40test.local&
+
+=== 07:13:13 POST /SearchIssuePending.php
+If-Modified-Since: Sun, 15 Nov 2026 01:26:15 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 12
+BODY: urn=URN1001&
+
+=== 07:13:13 POST /SearchReturnPending.php
+If-Modified-Since: Sun, 15 Nov 2026 01:26:15 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 12
+BODY: urn=URN1001&
+
+=== 07:13:25 POST /StudentViewIssuedBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 40
+BODY: urn=URN1001&email=student1%40test.local&
+
+=== 07:13:25 POST /StudentViewReturnedBooks.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 40
+BODY: urn=URN1001&email=student1%40test.local&
+
+=== 07:22:19 POST /StudentViewIssuedBooks.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 37
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student2@test.local&urn=URN1002
+
+=== 07:22:27 POST /CancelBookIssue.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 39
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student2@test.local&code=72124076
+
+=== 07:23:23 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong1&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong2&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong3&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong4&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong5&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong6&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong7&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong8&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 48
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong9&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong10&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong11&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong12&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong13&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong14&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong15&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong16&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong17&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong18&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong19&imei=x
+
+=== 07:23:24 POST /login.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 49
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&password=wrong20&imei=x
+
+=== 07:23:34 POST /ApproveBookIssue.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 13
+Content-Type: application/x-www-form-urlencoded
+BODY: code=72124076
+
+=== 07:23:34 POST /ApproveBookIssue.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 13
+Content-Type: application/x-www-form-urlencoded
+BODY: code=72124076
+
+=== 07:23:47 POST /BookBooking.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 75
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&book_name=Out of Stock ML Title&quantity=0&code=1
+
+=== 07:23:59 POST /BookBooking.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 73
+Content-Type: application/x-www-form-urlencoded
+BODY: email=blocked@test.local&book_name=Nineteen Eighty-Four&quantity=6&code=2
+
+=== 07:24:08 POST /AddBook.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 65
+Content-Type: application/x-www-form-urlencoded
+BODY: book_name=X&author=Y&publication=Z&category=W&quantity=notanumber
+
+=== 07:24:23 POST /reset-password.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 25
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local
+
+=== 07:24:25 POST /reset-password.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 29
+Content-Type: application/x-www-form-urlencoded
+BODY: email=doesnotexist@test.local
+
+=== 07:24:32 POST /BookBooking.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 75
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&book_name=Deep Learning&quantity=5&code=999999999
+
+=== 07:24:32 POST /BookBooking.php
+Host: 127.0.0.1:9090
+User-Agent: curl/8.21.0
+Accept: */*
+Content-Length: 75
+Content-Type: application/x-www-form-urlencoded
+BODY: email=student1@test.local&book_name=Deep Learning&quantity=5&code=999999999
+
+=== 07:25:37 POST /login.php
+If-Modified-Since: Sun, 15 Nov 2026 01:36:58 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:9090
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 71
+BODY: password=Librarian%40123&imei=UNAVAILABLE&email=librarian%40test.local&
+

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: HTTPS only. Cleartext is blocked for every host. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors><certificates src="system" /></trust-anchors>
+    </base-config>
+
+    <!-- PINNING TEMPLATE (NIC 4.2 / 5.0). Enable once the production host and its certificate exist.
+         Replace the domain and the two SHA-256 pins (primary + backup) with real values, and set an expiry.
+    <domain-config>
+        <domain includeSubdomains="true">library.example.edu</domain>
+        <pin-set expiration="2027-12-31">
+            <pin digest="SHA-256">REPLACE_WITH_BASE64_SHA256_OF_PRIMARY_PUBLIC_KEY=</pin>
+            <pin digest="SHA-256">REPLACE_WITH_BASE64_SHA256_OF_BACKUP_PUBLIC_KEY=</pin>
+        </pin-set>
+    </domain-config>
+    -->
+</network-security-config>

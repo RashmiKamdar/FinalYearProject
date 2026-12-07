@@ -1,0 +1,422 @@
+=== 03:55:49 POST /login.php
+If-Modified-Since: Sun, 06 Dec 2026 22:07:34 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 67
+BODY: password=Student%40123&imei=UNAVAILABLE&email=student%40test.local&
+
+=== 03:56:13 POST /SearchBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:04:01 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Data+Science&
+
+=== 03:56:23 POST /VerifyStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:04:15 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: email=student%40test.local&
+
+=== 03:56:23 POST /BookBooking.php
+If-Modified-Since: Sun, 06 Dec 2026 22:04:15 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 209
+BODY: urn=URN1001&quantity=2&code=568148957&year=4&author=Nikolay+Elenkov&publication=No+Starch&name=Test+Student&course=BTech&sem=7&book_name=Android+Security+Internals&category=Security&email=student%40test.local&
+
+=== 03:56:55 POST /login.php
+If-Modified-Since: Sun, 06 Dec 2026 22:25:49 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 71
+BODY: password=Librarian%40123&imei=UNAVAILABLE&email=librarian%40test.local&
+
+=== 03:57:40 POST /ApproveBookIssue.php
+Host: 127.0.0.1:8080
+User-Agent: curl/8.22.0
+Accept: */*
+Content-Length: 14
+Content-Type: application/x-www-form-urlencoded
+BODY: code=568148957
+
+=== 03:58:06 POST /LibrarianViewIssuedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:11:24 GMT
+Content-Type: application/x-www-form-urlencoded
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 0
+BODY: 
+
+=== 03:58:07 POST /LibrarianViewIssuedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:28:06 GMT
+Content-Type: application/x-www-form-urlencoded
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 0
+BODY: 
+
+=== 03:58:32 POST /SearchBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:26:13 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Data+Science&
+
+=== 03:58:33 POST /SearchBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:28:32 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 27
+BODY: book_category=Data+Science&
+
+=== 03:58:39 POST /StudentViewIssuedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:06:48 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 40
+BODY: urn=LIB001&email=librarian%40test.local&
+
+=== 03:58:39 POST /StudentViewReturnedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:06:48 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 40
+BODY: urn=LIB001&email=librarian%40test.local&
+
+=== 03:59:16 POST /SearchIssuePending.php
+If-Modified-Since: Sun, 06 Dec 2026 22:06:41 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 11
+BODY: urn=LIB001&
+
+=== 03:59:16 POST /SearchReturnPending.php
+If-Modified-Since: Sun, 06 Dec 2026 22:06:41 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 11
+BODY: urn=LIB001&
+
+=== 03:59:38 POST /login.php
+If-Modified-Since: Sun, 06 Dec 2026 22:26:55 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 71
+BODY: password=Librarian%40123&imei=UNAVAILABLE&email=librarain%40test.local&
+
+=== 04:00:03 POST /login.php
+If-Modified-Since: Sun, 06 Dec 2026 22:29:38 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 71
+BODY: password=Librarian%40123&imei=UNAVAILABLE&email=librarian%40test.local&
+
+=== 04:00:08 POST /LibrarianViewIssuedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:28:07 GMT
+Content-Type: application/x-www-form-urlencoded
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 0
+BODY: 
+
+=== 04:00:09 POST /LibrarianViewIssuedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:30:08 GMT
+Content-Type: application/x-www-form-urlencoded
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 0
+BODY: 
+
+=== 04:02:05 POST /ViewBlockStudents.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 46
+BODY: year=4th+Year&course=B.Tech+CTIS&semester=VII&
+
+=== 04:02:12 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:05 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 46
+BODY: year=4th+Year&course=B.Tech+MACT&semester=VII&
+
+=== 04:02:18 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:12 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 46
+BODY: year=4th+Year&course=B.Tech+ITDS&semester=VII&
+
+=== 04:02:24 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:18 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 45
+BODY: year=4th+Year&course=B.C.A+CTIS&semester=VII&
+
+=== 04:02:48 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:24 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 48
+BODY: year=4th+Year&course=Select+Course&semester=VII&
+
+=== 04:02:49 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:48 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 48
+BODY: year=4th+Year&course=Select+Course&semester=VII&
+
+=== 04:02:55 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:49 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 49
+BODY: year=4th+Year&course=Select+Course&semester=VIII&
+
+=== 04:02:56 POST /ViewBlockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:32:55 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 49
+BODY: year=4th+Year&course=Select+Course&semester=VIII&
+
+=== 04:03:07 POST /ViewUnblockStudents.php
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 51
+BODY: year=Select+Year&course=Select+Course&semester=VII&
+
+=== 04:03:12 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:07 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 49
+BODY: year=Select+Year&course=Select+Course&semester=I&
+
+=== 04:03:16 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:12 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 50
+BODY: year=Select+Year&course=Select+Course&semester=II&
+
+=== 04:03:22 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:16 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 51
+BODY: year=Select+Year&course=Select+Course&semester=III&
+
+=== 04:03:27 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:22 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 50
+BODY: year=Select+Year&course=Select+Course&semester=IV&
+
+=== 04:03:30 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:27 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 50
+BODY: year=Select+Year&course=Select+Course&semester=IV&
+
+=== 04:03:36 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:30 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 49
+BODY: year=Select+Year&course=Select+Course&semester=V&
+
+=== 04:03:42 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:36 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 50
+BODY: year=Select+Year&course=Select+Course&semester=VI&
+
+=== 04:03:48 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:42 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 51
+BODY: year=Select+Year&course=Select+Course&semester=VII&
+
+=== 04:03:55 POST /ViewUnblockStudents.php
+If-Modified-Since: Sun, 06 Dec 2026 22:33:48 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 52
+BODY: year=Select+Year&course=Select+Course&semester=VIII&
+
+=== 04:04:51 POST /login.php
+If-Modified-Since: Sun, 06 Dec 2026 22:30:03 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 67
+BODY: password=Student%40123&imei=UNAVAILABLE&email=student%40test.local&
+
+=== 04:04:56 POST /StudentViewIssuedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:28:39 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 39
+BODY: urn=URN1001&email=student%40test.local&
+
+=== 04:04:56 POST /StudentViewReturnedBooks.php
+If-Modified-Since: Sun, 06 Dec 2026 22:28:39 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 39
+BODY: urn=URN1001&email=student%40test.local&
+
+=== 04:05:38 POST /SearchIssuePending.php
+If-Modified-Since: Sun, 06 Dec 2026 22:29:16 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 12
+BODY: urn=URN1001&
+
+=== 04:05:38 POST /SearchReturnPending.php
+If-Modified-Since: Sun, 06 Dec 2026 22:29:16 GMT
+Content-Type: application/x-www-form-urlencoded; charset=UTF-8
+User-Agent: Dalvik/2.1.0 (Linux; U; Android 10; Android SDK built for x86_64 Build/QSR1.211112.011)
+Host: 10.0.2.2:8080
+Connection: Keep-Alive
+Accept-Encoding: gzip
+Content-Length: 12
+BODY: urn=URN1001&
+
+=== 04:06:08 POST /ApproveBookReturn.php
+Host: 127.0.0.1:8080
+User-Agent: curl/8.22.0
+Accept: */*
+Content-Length: 14
+Content-Type: application/x-www-form-urlencoded
+BODY: code=568148957
+
+=== 04:06:40 POST /ApproveBookReturn.php
+Host: 127.0.0.1:8080
+User-Agent: curl/8.22.0
+Accept: */*
+Content-Length: 14
+Content-Type: application/x-www-form-urlencoded
+BODY: code=568148957
+

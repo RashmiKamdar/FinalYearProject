@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@drawable/bg" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.Toolbar android:id="@id/toolbar" android:background="@color/purple" android:layout_width="fill_parent" android:layout_height="?actionBarSize" app:popupTheme="@style/AppTheme.PopupOverlay" app:theme="@style/ToolbarColoredBackArrow">
+        <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@android:color/white" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="R E T U R N     S C A N" />
+    </androidx.appcompat.widget.Toolbar>
+    <androidx.cardview.widget.CardView android:layout_gravity="center" android:id="@id/card" android:layout_width="250.0dip" android:layout_height="250.0dip" android:layout_marginTop="12.0dip" android:layout_centerHorizontal="true" android:layout_centerVertical="true" app:cardCornerRadius="10.0dip">
+        <ImageView android:layout_width="fill_parent" android:layout_height="fill_parent" android:src="@drawable/returned" />
+    </androidx.cardview.widget.CardView>
+    <TextView android:textSize="20.0sp" android:textStyle="bold" android:textColor="@android:color/black" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18.0dip" android:text="Book returned successfully" android:layout_below="@id/card" android:layout_centerHorizontal="true" android:fontFamily="monospace" />
+</RelativeLayout>
